@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Terrains, maisons &amp; logements &agrave; vendre ou &agrave; louer &mdash; Loge Facile Niger</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#1B3F7A;--blue-dk:#0D1F3C;--blue-md:#2A5298;--blue-lt:#EEF4FF;--orange:#F47C20;--orange-lt:#FFA04D;--orange-dk:#C85E0A;--white:#fff;--gray:#F7F9FC;--border:rgba(0,0,0,0.09);--text:#1A1A2E;--text-mid:#4A5568;--text-lt:#8A9AB0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--gray);color:var(--text)}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 2px 16px rgba(0,0,0,.06)}
+.nav-in{max-width:1200px;margin:0 auto;padding:0 5%;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-logo img{height:38px;object-fit:contain}
+.nav-logo-t{font-size:1.1rem;font-weight:800;color:var(--blue-dk)}.nav-logo-t span{color:var(--orange)}
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text-mid);font-size:.85rem;font-weight:500;padding:6px 12px;border-radius:8px;transition:all .2s}
+.nav-links a:hover{background:var(--blue-lt);color:var(--blue)}
+.nav-links .active{color:var(--blue);font-weight:700}
+.nav-cta{background:var(--blue-dk)!important;color:var(--white)!important;border-radius:100px!important;padding:7px 18px!important}
+.nav-cta:hover{background:var(--orange)!important}
+.nav-burger{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text)}
+
+/* HEADER PAGE */
+.page-header{background:linear-gradient(135deg,var(--blue-dk),var(--blue));padding:5rem 5% 2.5rem;margin-top:64px}
+.ph-in{max-width:1200px;margin:0 auto}
+.ph-bread{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:.8rem}
+.ph-bread a{color:rgba(255,255,255,.6);text-decoration:none}.ph-bread a:hover{color:var(--orange-lt)}
+.ph-title{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:900;color:var(--white);margin-bottom:.5rem}
+.ph-sub{font-size:.9rem;color:rgba(255,255,255,.55)}
+
+/* SEARCH BAR */
+.search-bar{background:var(--white);border-bottom:1px solid var(--border);padding:1rem 5%;position:sticky;top:64px;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.sb-in{max-width:1200px;margin:0 auto;display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.sb-field{position:relative;flex:1;min-width:140px}
+.sb-field select,.sb-field input{width:100%;padding:.7rem .8rem .7rem 2.4rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:.83rem;color:var(--text);background:var(--gray);outline:none;transition:border-color .2s;appearance:none}
+.sb-field select:focus,.sb-field input:focus{border-color:var(--blue);background:var(--white)}
+.sb-field .ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none}
+.sb-search{background:var(--blue-dk);color:var(--white);border:none;border-radius:10px;padding:.7rem 1.4rem;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .2s;white-space:nowrap}
+.sb-search:hover{background:var(--orange)}
+.sb-reset{background:none;border:1.5px solid var(--border);border-radius:10px;padding:.7rem 1rem;font-family:'Inter',sans-serif;font-size:.82rem;color:var(--text-mid);cursor:pointer;transition:all .2s}
+.sb-reset:hover{border-color:var(--blue-dk);color:var(--blue-dk)}
+
+/* MAIN LAYOUT */
+.main{max-width:1200px;margin:0 auto;padding:2rem 5%}
+.results-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem}
+.results-count{font-size:.88rem;color:var(--text-mid)}
+.results-count strong{color:var(--text)}
+.sort-select{padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:.82rem;color:var(--text);background:var(--white);outline:none;cursor:pointer}
+
+/* TABS FAVORIS */
+.tabs-bar{display:flex;gap:.5rem;margin-bottom:1.5rem}
+.tab-btn{padding:.5rem 1.2rem;border:1.5px solid var(--border);border-radius:100px;background:var(--white);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all .2s}
+.tab-btn:hover{border-color:var(--blue);color:var(--blue)}
+.tab-btn.on{background:var(--blue-dk);color:var(--white);border-color:var(--blue-dk)}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.3rem}
+.card{background:var(--white);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:all .3s;text-decoration:none;color:var(--text);display:block}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 50px rgba(0,0,0,.1);border-color:rgba(244,124,32,.2)}
+.card-img{height:200px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--blue-md),var(--blue-dk));display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .card-img img{transform:scale(1.06)}
+.card-badge{position:absolute;top:10px;left:10px;background:var(--orange);color:var(--white);font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:100px;text-transform:uppercase}
+.card-badge-b{background:var(--blue-md)}
+.card-fav{position:absolute;top:10px;right:10px;width:34px;height:34px;background:rgba(255,255,255,.92);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all .2s;color:#aaa}
+.card-fav:hover{background:var(--white);transform:scale(1.1)}
+.card-fav.on{background:#ff4757;color:var(--white)}
+.card-imgs-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.88);border:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem;transition:all .2s}
+.card-imgs-nav:hover{background:var(--white)}
+.ci-prev{left:8px}.ci-next{right:8px}
+.card-ctr{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.5);color:#fff;font-size:.6rem;padding:2px 7px;border-radius:100px}
+.card-body{padding:1.1rem}
+.card-type{font-size:.68rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
+.card-title{font-size:.98rem;font-weight:700;color:var(--text);margin-bottom:.3rem;line-height:1.3}
+.card-loc{font-size:.78rem;color:var(--text-lt);margin-bottom:.8rem}
+.card-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem}
+.card-chip{background:var(--blue-lt);color:var(--blue-md);font-size:.68rem;font-weight:500;padding:.2rem .65rem;border-radius:100px}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.card-price{font-size:1.1rem;font-weight:800;color:var(--orange)}
+.card-price small{font-size:.66rem;color:var(--text-lt);font-weight:400}
+.card-detail{font-size:.78rem;font-weight:600;color:var(--blue)}
+
+/* EMPTY */
+.empty{text-align:center;padding:5rem 2rem;color:var(--text-lt)}
+.empty div{font-size:3.5rem;margin-bottom:1rem}
+.empty h3{font-size:1.1rem;color:var(--text);margin-bottom:.5rem}
+
+/* LOAD MORE */
+.load-more{text-align:center;margin-top:2.5rem}
+.lm-btn{background:var(--white);border:2px solid var(--blue-dk);color:var(--blue-dk);padding:.85rem 2rem;border-radius:100px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s}
+.lm-btn:hover{background:var(--blue-dk);color:var(--white)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9998;padding:.9rem 1.4rem;border-radius:14px;font-size:.85rem;font-weight:600;color:var(--white);box-shadow:0 8px 30px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#1a7a44}
+.toast.info{background:var(--blue)}
+
+footer{background:var(--blue-dk);padding:2rem 5%;margin-top:4rem}
+.ft-bt{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.ft-logo-t{font-size:1rem;font-weight:800;color:var(--white)}.ft-logo-t span{color:var(--orange-lt)}
+.ft-links{display:flex;gap:1.5rem;flex-wrap:wrap}
+.ft-links a{text-decoration:none;color:rgba(255,255,255,.45);font-size:.8rem;transition:color .2s}
+.ft-links a:hover{color:var(--orange-lt)}
+.ft-copy{font-size:.72rem;color:rgba(255,255,255,.2);width:100%;text-align:center;margin-top:1rem}
+
+@media(max-width:900px){.nav-links{display:none}.nav-burger{display:block}}
+@media(max-width:600px){.sb-in{flex-direction:column}.cards-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="nav-in">
+    <a href="/" class="nav-logo">
+      <img src="/static/logo.png" alt="Loge Facile Niger" onerror="this.style.display='none'"/>
+      <span class="nav-logo-t">Loge<span>Facile</span></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/annonces" class="active">Annonces</a></li>
+      <li><a href="/#services">Services</a></li>
+      <li><a href="/#contact">Contact</a></li>
+      <li><a href="/admin/login" class="nav-cta">Admin</a></li>
+    </ul>
+    <button class="nav-burger" onclick="toggleNav()">&#9776;</button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="ph-in">
+    <div class="ph-bread"><a href="/">Accueil</a> &rsaquo; Annonces</div>
+    <h1 class="ph-title">Terrains, maisons &amp; logements au Niger</h1>
+    <p class="ph-sub">&Agrave; vendre ou &agrave; louer &mdash; des biens v&eacute;rifi&eacute;s par notre &eacute;quipe</p>
+  </div>
+</div>
+
+<div class="search-bar">
+  <div class="sb-in">
+    <div class="sb-field">
+      <span class="ico">&#127991;</span>
+      <select id="fTrans">
+        <option value="">Vente ou location</option>
+        <option value="vente">&Agrave; vendre</option>
+        <option value="location">&Agrave; louer</option>
+      </select>
+    </div>
+    <div class="sb-field">
+      <span class="ico">&#128205;</span>
+      <select id="fVille">
+        <option value="">Toutes les villes</option>
+        <option value="Agadez">Agadez</option>
+        <option value="Niamey">Niamey</option>
+        <option value="Maradi">Maradi</option>
+        <option value="Zinder">Zinder</option>
+        <option value="Tahoua">Tahoua</option>
+        <option value="Dosso">Dosso</option>
+        <option value="Diffa">Diffa</option>
+        <option value="Tillaberi">Tillaberi</option>
+      </select>
+    </div>
+    <div class="sb-field">
+      <span class="ico">&#127968;</span>
+      <select id="fType">
+        <option value="">Type de bien</option>
+        <option value="Terrain">Terrain</option>
+        <option value="Maison">Maison</option>
+        <option value="Villa">Villa</option>
+        <option value="Appartement">Appartement</option>
+        <option value="Studio">Studio</option>
+        <option value="Chambre">Chambre</option><option value="Boutique">Boutique</option>
+      </select>
+    </div>
+    <div class="sb-field">
+      <span class="ico">&#128176;</span>
+      <input type="number" id="fMin" min="0" placeholder="Prix min (FCFA)" />
+    </div>
+    <div class="sb-field">
+      <span class="ico">&#128176;</span>
+      <input type="number" id="fMax" min="0" placeholder="Prix max (FCFA)" />
+    </div>
+    <div class="sb-field">
+      <span class="ico">&#128269;</span>
+      <input type="text" id="fSearch" placeholder="Rechercher (titre, quartier...)" />
+    </div>
+    <button class="sb-search" onclick="applyFilters()">&#128269; Filtrer</button>
+    <button class="sb-reset" onclick="resetFilters()">&#10006; Reset</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="tabs-bar">
+    <button class="tab-btn on" onclick="setTab('tous',this)">Tous</button>
+    <button class="tab-btn" onclick="setTab('favs',this)">&#10084; Mes favoris</button>
+  </div>
+
+  <div class="results-head">
+    <div class="results-count"><strong id="rCount">0</strong> bien(s) trouv&eacute;(s)</div>
+    <select class="sort-select" id="sortSel" onchange="applyFilters()">
+      <option value="recent">Plus recent</option>
+      <option value="prix-asc">Prix croissant</option>
+      <option value="prix-desc">Prix decroissant</option>
+    </select>
+  </div>
+
+  <div class="cards-grid" id="grid">
+    <div class="empty" style="grid-column:1/-1"><div>&#128269;</div><h3>Chargement...</h3></div>
+  </div>
+
+  <div class="load-more" id="loadMoreWrap" style="display:none">
+    <button class="lm-btn" onclick="loadMore()">Charger plus d'annonces</button>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-bt">
+    <span class="ft-logo-t">Loge<span>Facile</span> Niger</span>
+    <div class="ft-links">
+      <a href="/">Accueil</a>
+      <a href="/annonces">Annonces</a>
+      <a href="https://wa.me/22797431619">WhatsApp</a>
+      <a href="mailto:logefacile.niger@gmail.com">Email</a>
+    </div>
+  </div>
+  <div class="ft-copy">&copy; 2025 Loge Facile Niger &mdash; Concu par <a href="https://wa.me/22789312099" target="_blank">EZ'er-DeV</a></div>
+</footer>
+
+<script>
+function toggleNav() {
+  var m = document.getElementById('navLinks');
+  var open = m.style.display === 'flex';
+  m.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:#fff;padding:1rem 5%;box-shadow:0 10px 30px rgba(0,0,0,.1);gap:4px;z-index:100';
+}
+
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(function() { t.className = 'toast'; }, 3500);
+}
+
+var allLogs = [], filtered = [], page = 1, perPage = 12, activeTab = 'tous';
+var cardImgIdx = {};
+
+function getFavs() { try { return JSON.parse(localStorage.getItem('logefacile_favs') || '[]'); } catch(e) { return []; } }
+function toggleFav(id, btn, e) {
+  if (e) e.preventDefault();
+  var favs = getFavs();
+  var idx = favs.indexOf(id);
+  if (idx >= 0) { favs.splice(idx, 1); btn.classList.remove('on'); showToast('Retire des favoris', 'info'); }
+  else { favs.push(id); btn.classList.add('on'); showToast('Ajoute aux favoris !', 'ok'); }
+  localStorage.setItem('logefacile_favs', JSON.stringify(favs));
+  if (activeTab === 'favs') applyFilters();
+}
+
+function setTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+  page = 1;
+  applyFilters();
+}
+
+function num(v) { var n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
+function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function applyFilters() {
+  var trans = document.getElementById('fTrans').value;
+  var ville = document.getElementById('fVille').value.toLowerCase();
+  var type = document.getElementById('fType').value.toLowerCase();
+  var min = num(document.getElementById('fMin').value);
+  var max = num(document.getElementById('fMax').value);
+  var search = document.getElementById('fSearch').value.toLowerCase();
+  var sort = document.getElementById('sortSel').value;
+  var favs = getFavs();
+
+  filtered = allLogs.filter(function(l) {
+    if (activeTab === 'favs' && favs.indexOf(l.id) < 0) return false;
+    if (trans && (l.transaction || 'location') !== trans) return false;
+    if (ville && (!l.ville || l.ville.toLowerCase().indexOf(ville) < 0)) return false;
+    if (type && (!l.type_logement || l.type_logement.toLowerCase().indexOf(type) < 0)) return false;
+    var prix = num(l.loyer);
+    if (min && prix < min) return false;
+    if (max && (!prix || prix > max)) return false;
+    if (search) {
+      var hay = (l.titre + ' ' + (l.quartier||'') + ' ' + (l.type_logement||'')).toLowerCase();
+      if (hay.indexOf(search) < 0) return false;
+    }
+    return true;
+  });
+
+  if (sort === 'prix-asc') filtered.sort(function(a,b) { return num(a.loyer) - num(b.loyer); });
+  else if (sort === 'prix-desc') filtered.sort(function(a,b) { return num(b.loyer) - num(a.loyer); });
+
+  page = 1;
+  renderGrid();
+}
+
+function resetFilters() {
+  ['fTrans','fVille','fType','fMin','fMax','fSearch'].forEach(function(id) { document.getElementById(id).value = ''; });
+  applyFilters();
+}
+
+function loadMore() { page++; renderGrid(true); }
+
+function renderGrid(append) {
+  var g = document.getElementById('grid');
+  var slice = filtered.slice(0, page * perPage);
+  document.getElementById('rCount').textContent = filtered.length;
+
+  if (!filtered.length) {
+    g.innerHTML = '<div class="empty" style="grid-column:1/-1"><div>' + (activeTab === 'favs' ? '\u2665' : '\uD83D\uDDD1') + '</div><h3>' + (activeTab === 'favs' ? 'Aucun favori' : 'Aucun bien trouv\u00e9') + '</h3><p style="font-size:.85rem;color:var(--text-lt);margin-top:.4rem">' + (activeTab === 'favs' ? 'Cliquez sur le coeur d\'une annonce pour l\'ajouter.' : 'Modifiez vos filtres.') + '</p></div>';
+    document.getElementById('loadMoreWrap').style.display = 'none';
+    return;
+  }
+
+  if (!append) { g.innerHTML = slice.map(makeCard).join(''); }
+  else { g.innerHTML = slice.map(makeCard).join(''); }
+  document.getElementById('loadMoreWrap').style.display = filtered.length > slice.length ? 'block' : 'none';
+}
+
+function makeCard(l) {
+  var photos = l.photos || [];
+  var favs = getFavs();
+  var isFav = favs.indexOf(l.id) >= 0;
+  var img = photos.length ? '<img src="' + photos[0].url + '" alt="photo" id="ci' + l.id + '"/>' : '<span style="font-size:3rem">&#127968;</span>';
+  var nav = photos.length > 1
+    ? '<button class="card-imgs-nav ci-prev" onclick="event.preventDefault();navImg(' + l.id + ',-1)">&#8249;</button><button class="card-imgs-nav ci-next" onclick="event.preventDefault();navImg(' + l.id + ',1)">&#8250;</button><div class="card-ctr" id="cc' + l.id + '">1/' + photos.length + '</div>'
+    : '';
+  var vente = (l.transaction === 'vente');
+  var terrain = /terrain/i.test(l.type_logement || '');
+  var badge = '<div class="card-badge" style="background:' + (vente ? '#F47C20' : '#2A5298') + '">' + (vente ? '\u00c0 vendre' : '\u00c0 louer') + '</div>';
+  var chips = [(!terrain && l.nb_pieces) ? esc(l.nb_pieces) + ' pi\u00e8ces' : '', l.surface ? esc(l.surface) + ' m&sup2;' : '', (!vente && !terrain && l.meuble) ? 'Meubl\u00e9' : ''].filter(Boolean).map(function(c) { return '<span class="card-chip">' + c + '</span>'; }).join('');
+  var n = num(l.loyer);
+  var prix = n ? n.toLocaleString('fr') + ' FCFA' : 'Prix sur demande';
+  return '<a href="/logement/' + l.id + '" class="card">'
+    + '<div class="card-img">' + img + nav + badge
+    + '<button class="card-fav ' + (isFav ? 'on' : '') + '" onclick="toggleFav(' + l.id + ',this,event)">&#10084;</button></div>'
+    + '<div class="card-body">'
+    + '<div class="card-type">' + esc(l.type_logement || 'Logement') + '</div>'
+    + '<div class="card-title">' + esc(l.titre) + '</div>'
+    + '<div class="card-loc">&#128205; ' + esc(l.quartier||'') + (l.ville ? ', ' + esc(l.ville) : '') + '</div>'
+    + (chips ? '<div class="card-chips">' + chips + '</div>' : '')
+    + '<div class="card-foot"><div class="card-price">' + prix + ((vente || !n) ? '' : ' <small>/mois</small>') + '</div><span class="card-detail">Voir les details &rarr;</span></div>'
+    + '</div></a>';
+}
+
+function navImg(id, d) {
+  var l = allLogs.find(function(x) { return x.id === id; });
+  if (!l || !l.photos.length) return;
+  cardImgIdx[id] = ((cardImgIdx[id] || 0) + d + l.photos.length) % l.photos.length;
+  var img = document.getElementById('ci' + id);
+  if (img) img.src = l.photos[cardImgIdx[id]].url;
+  var ctr = document.getElementById('cc' + id);
+  if (ctr) ctr.textContent = (cardImgIdx[id]+1) + '/' + l.photos.length;
+}
+
+// Lire params URL
+function getParams() {
+  var p = new URLSearchParams(window.location.search);
+  var ville = p.get('ville') || '';
+  var type = p.get('type') || '';
+  var trans = p.get('transaction') || '';
+  if (trans) document.getElementById('fTrans').value = trans;
+  if (ville) document.getElementById('fVille').value = ville;
+  if (type) document.getElementById('fType').value = type;
+}
+
+// INIT
+getParams();
+fetch('/api/logements')
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    allLogs = data;
+    applyFilters();
+  })
+  .catch(function() {
+    document.getElementById('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><div>&#9888;</div><h3>Erreur de chargement</h3></div>';
+  });
+</script>
+</body>
+</html>

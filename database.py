@@ -66,6 +66,12 @@ def init_db():
         FOREIGN KEY (logement_id) REFERENCES logements(id)
     )''')
 
+    # Migration : type d'offre (vente / location) sur les bases existantes
+    for table in ('logements', 'propositions'):
+        cols = [r[1] for r in c.execute('PRAGMA table_info(' + table + ')').fetchall()]
+        if 'transaction_type' not in cols:
+            c.execute("ALTER TABLE " + table + " ADD COLUMN transaction_type TEXT DEFAULT 'location'")
+
     conn.commit()
     conn.close()
     print("Base de donnees initialisee.")

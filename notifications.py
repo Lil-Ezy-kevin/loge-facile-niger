@@ -77,7 +77,8 @@ def notifier_nouvelle_proposition(data, fichiers=None):
           <tr style="background:#fff;"><td style="padding:8px 12px;color:#666;font-size:0.85rem;">Telephone</td><td style="padding:8px 12px;font-weight:600;color:#F47C20;">{data.get('telephone','—')}</td></tr>
           <tr><td style="padding:8px 0;color:#666;font-size:0.85rem;">Type logement</td><td style="padding:8px 0;color:#0D1B3E;">{data.get('type_logement','—')}</td></tr>
           <tr style="background:#fff;"><td style="padding:8px 12px;color:#666;font-size:0.85rem;">Quartier</td><td style="padding:8px 12px;color:#0D1B3E;">{data.get('quartier','—')}</td></tr>
-          <tr><td style="padding:8px 0;color:#666;font-size:0.85rem;">Loyer mensuel</td><td style="padding:8px 0;font-weight:600;color:#0D1B3E;">{data.get('loyer','—')} FCFA</td></tr>
+          <tr><td style="padding:8px 0;color:#666;font-size:0.85rem;">Prix</td><td style="padding:8px 0;font-weight:600;color:#0D1B3E;">{data.get('loyer','—')} FCFA</td></tr>
+          <tr><td style="padding:8px 0;color:#666;font-size:0.85rem;">Offre</td><td style="padding:8px 0;font-weight:600;color:#F47C20;">{'A VENDRE' if data.get('transaction') == 'vente' else 'A LOUER'}</td></tr>
           <tr style="background:#fff;"><td style="padding:8px 12px;color:#666;font-size:0.85rem;vertical-align:top;">Description</td><td style="padding:8px 12px;color:#0D1B3E;">{data.get('description','—')}</td></tr>
           {fichiers_html}
         </table>
@@ -138,7 +139,8 @@ def notifier_whatsapp_proposition(data, nb_fichiers=0):
             f"*Tel :* {data.get('telephone','—')}\n"
             f"*Type :* {data.get('type_logement','—')}\n"
             f"*Quartier :* {data.get('quartier','—')}\n"
-            f"*Loyer :* {data.get('loyer','—')} FCFA"
+            f"*Offre :* {'A VENDRE' if data.get('transaction') == 'vente' else 'A LOUER'}\n"
+            f"*Prix :* {data.get('loyer','—')} FCFA"
             f"{fichiers_txt}\n\n"
             f"_Connectez-vous au panneau admin pour examiner._"
         )

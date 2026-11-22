@@ -18,10 +18,30 @@ from notifications import (
     notifier_whatsapp_demande, notifier_whatsapp_proposition
 )
 
-app = Flask(__name__)
+def _safe_makedirs(p):
+    # Sur Vercel le disque est en lecture seule : on ne doit pas faire planter l'app
+    try:
+        os.makedirs(p, exist_ok=True)
+    except OSError as e:
+        print("makedirs ignore:", e)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, 'templates'),
+    static_folder=os.path.join(BASE_DIR, 'static'),
+    static_url_path='/static'
+)
 app.config['JSON_AS_ASCII'] = False
 app.config.from_object(Config)
 app.secret_key = Config.SECRET_KEY
+
+_safe_makedirs(Config.UPLOAD_FOLDER)
+try:
+    init_db()
+except Exception as _e:
+    print("DB init:", _e)
 
 # --- HELPERS --------------------------------------------------------------------
 
@@ -46,6 +66,34 @@ def index():
     return app.send_static_file('index.html')
 
 # --- API PUBLIQUE : LOGEMENTS ----------------------------------------------------
+
+@app.route('/annonces')
+def annonces():
+    return app.send_static_file('annonces.html')
+
+@app.route('/logement/<int:id>')
+def detail(id):
+    return app.send_static_file('detail.html')
+
+@app.route('/api/logement/<int:id>')
+def api_logement_single(id):
+    conn = get_db()
+    log = conn.execute('SELECT * FROM logements WHERE id=? AND disponible=1', (id,)).fetchone()
+    if not log:
+        conn.close()
+        return jsonify({'success': False, 'message': 'Logement introuvable'}), 404
+    photos = conn.execute('SELECT * FROM logement_photos WHERE logement_id=?', (id,)).fetchall()
+    conn.close()
+    photos_list = [{'url': '/static/uploads/' + p['nom_fichier'], 'type': p['type_fichier'],
+                    'principale': bool(p['est_principale'])} for p in photos]
+    return jsonify({'success': True, 'logement': {
+        'id': log['id'], 'titre': log['titre'], 'type_logement': log['type_logement'],
+        'quartier': log['quartier'], 'ville': log['ville'], 'loyer': log['loyer'],
+        'transaction': log['transaction_type'] or 'location',
+        'description': log['description'], 'nb_pieces': log['nb_pieces'], 'surface': log['surface'],
+        'meuble': bool(log['meuble']), 'contact_bailleur': log['contact_bailleur'],
+        'telephone_bailleur': log['telephone_bailleur'],
+        'date_publication': log['date_publication'], 'photos': photos_list}})
 
 @app.route('/api/logements')
 def api_logements():
@@ -82,6 +130,7 @@ def api_logements():
             'quartier': l['quartier'],
             'ville': l['ville'],
             'loyer': l['loyer'],
+            'transaction': l['transaction_type'] or 'location',
             'description': l['description'],
             'nb_pieces': l['nb_pieces'],
             'surface': l['surface'],
@@ -133,12 +182,13 @@ def soumettre_proposition():
             'quartier': request.form.get('quartier', ''),
             'loyer': request.form.get('loyer', ''),
             'description': request.form.get('description', ''),
+            'transaction': 'vente' if request.form.get('transaction') == 'vente' else 'location',
         }
         conn = get_db()
         cursor = conn.execute(
-            'INSERT INTO propositions (nom,telephone,type_logement,quartier,loyer,description) VALUES (?,?,?,?,?,?)',
+            'INSERT INTO propositions (nom,telephone,type_logement,quartier,loyer,description,transaction_type) VALUES (?,?,?,?,?,?,?)',
             (data['nom'], data['telephone'], data['type_logement'],
-             data['quartier'], data['loyer'], data['description'])
+             data['quartier'], data['loyer'], data['description'], data['transaction'])
         )
         prop_id = cursor.lastrowid
         fichiers_uploades = []
@@ -186,6 +236,13 @@ def admin_logout():
 def admin_dashboard():
     if not session.get('admin'):
         return redirect(url_for('admin_login'))
+    try:
+        return _dashboard_view()
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        return '<h2>Erreur dashboard</h2><pre>' + str(e) + '</pre><a href="/admin/login">Retour</a>', 500
+
+def _dashboard_view():
     conn = get_db()
     demandes = conn.execute('SELECT * FROM demandes ORDER BY date_soumission DESC').fetchall()
     propositions = conn.execute('''
@@ -232,8 +289,8 @@ def admin_publier_logement():
         conn = get_db()
         cursor = conn.execute('''
             INSERT INTO logements (titre, type_logement, quartier, ville, loyer, description,
-                                   nb_pieces, surface, meuble, contact_bailleur, telephone_bailleur, proposition_id)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                                   nb_pieces, surface, meuble, contact_bailleur, telephone_bailleur, proposition_id, transaction_type)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
         ''', (titre,
               request.form.get('type_logement', ''),
               request.form.get('quartier', ''),
@@ -245,7 +302,8 @@ def admin_publier_logement():
               1 if request.form.get('meuble') == '1' else 0,
               request.form.get('contact_bailleur', ''),
               request.form.get('telephone_bailleur', ''),
-              request.form.get('proposition_id') or None))
+              request.form.get('proposition_id') or None,
+              'vente' if request.form.get('transaction') == 'vente' else 'location'))
         log_id = cursor.lastrowid
         est_premier = True
         for fichier in request.files.getlist('fichiers')[:10]:
@@ -274,6 +332,46 @@ def admin_toggle_disponible(id):
     conn.commit(); conn.close()
     return jsonify({'success': True})
 
+@app.route('/admin/api/logement/<int:id>/data')
+def admin_logement_data(id):
+    if not session.get('admin'): return jsonify({'success': False}), 401
+    conn = get_db()
+    l = conn.execute('SELECT * FROM logements WHERE id=?', (id,)).fetchone()
+    conn.close()
+    if not l: return jsonify({'success': False}), 404
+    return jsonify({'success': True, 'data': {
+        'id': l['id'], 'titre': l['titre'] or '', 'type': l['type_logement'] or '',
+        'quartier': l['quartier'] or '', 'ville': l['ville'] or 'Agadez',
+        'loyer': l['loyer'] or '', 'surface': l['surface'] or '', 'nb_pieces': l['nb_pieces'] or '',
+        'meuble': bool(l['meuble']), 'description': l['description'] or '',
+        'contact_bailleur': l['contact_bailleur'] or '', 'telephone': l['telephone_bailleur'] or '',
+        'transaction': l['transaction_type'] or 'location'}})
+
+@app.route('/admin/api/logement/<int:id>/modifier', methods=['POST'])
+def admin_modifier_logement(id):
+    if not session.get('admin'): return jsonify({'success': False}), 401
+    titre = request.form.get('titre', '').strip()
+    if not titre: return jsonify({'success': False, 'message': 'Titre obligatoire.'})
+    conn = get_db()
+    conn.execute('''UPDATE logements SET titre=?, type_logement=?, quartier=?, ville=?, loyer=?,
+                    description=?, nb_pieces=?, surface=?, meuble=?, contact_bailleur=?,
+                    telephone_bailleur=?, transaction_type=? WHERE id=?''',
+                 (titre, request.form.get('type_logement', ''), request.form.get('quartier', ''),
+                  request.form.get('ville', 'Agadez'), request.form.get('loyer', ''),
+                  request.form.get('description', ''), request.form.get('nb_pieces', ''),
+                  request.form.get('surface', ''), 1 if request.form.get('meuble') == '1' else 0,
+                  request.form.get('contact_bailleur', ''), request.form.get('telephone_bailleur', ''),
+                  'vente' if request.form.get('transaction') == 'vente' else 'location', id))
+    existe = conn.execute('SELECT COUNT(*) FROM logement_photos WHERE logement_id=?', (id,)).fetchone()[0]
+    for fichier in request.files.getlist('fichiers')[:10]:
+        nom_f, type_f = sauvegarder_fichier(fichier)
+        if nom_f:
+            conn.execute('INSERT INTO logement_photos (logement_id,nom_fichier,type_fichier,est_principale) VALUES (?,?,?,?)',
+                         (id, nom_f, type_f, 1 if existe == 0 else 0))
+            existe += 1
+    conn.commit(); conn.close()
+    return jsonify({'success': True})
+
 @app.route('/admin/api/logement/<int:id>', methods=['DELETE'])
 def admin_supprimer_logement(id):
     if not session.get('admin'): return jsonify({'success': False}), 401
@@ -297,7 +395,8 @@ def admin_get_proposition_data(id):
     return jsonify({'success': True, 'data': {
         'id': p['id'], 'nom': p['nom'], 'telephone': p['telephone'],
         'type': p['type_logement'], 'quartier': p['quartier'],
-        'loyer': p['loyer'], 'description': p['description']
+        'loyer': p['loyer'], 'description': p['description'],
+        'transaction': p['transaction_type'] or 'location'
     }})
 
 # --- ADMIN : ACTIONS DEMANDES / PROPOSITIONS ------------------------------------
@@ -363,7 +462,7 @@ def admin_fichiers_logement(log_id):
 # --- DEMARRAGE -------------------------------------------------------------------
 
 if __name__ == '__main__':
-    os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
+    _safe_makedirs(Config.UPLOAD_FOLDER)
     init_db()
     print("=" * 52)
     print("  Loge Facile Niger - Serveur demarre")

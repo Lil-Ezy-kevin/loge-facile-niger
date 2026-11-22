@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Detail logement &mdash; Loge Facile Niger</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#1B3F7A;--blue-dk:#0D1F3C;--blue-md:#2A5298;--blue-lt:#EEF4FF;--orange:#F47C20;--orange-lt:#FFA04D;--orange-dk:#C85E0A;--white:#fff;--gray:#F7F9FC;--border:rgba(0,0,0,0.09);--text:#1A1A2E;--text-mid:#4A5568;--text-lt:#8A9AB0}
+body{font-family:'Inter',sans-serif;background:var(--gray);color:var(--text)}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 2px 16px rgba(0,0,0,.06)}
+.nav-in{max-width:1200px;margin:0 auto;padding:0 5%;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-logo img{height:38px;object-fit:contain}
+.nav-logo-t{font-size:1.1rem;font-weight:800;color:var(--blue-dk)}.nav-logo-t span{color:var(--orange)}
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text-mid);font-size:.85rem;font-weight:500;padding:6px 12px;border-radius:8px;transition:all .2s}
+.nav-links a:hover{background:var(--blue-lt);color:var(--blue)}
+.nav-cta{background:var(--blue-dk)!important;color:var(--white)!important;border-radius:100px!important;padding:7px 18px!important}
+
+.wrap{max-width:1100px;margin:0 auto;padding:88px 5% 3rem}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--blue);font-size:.85rem;font-weight:600;margin-bottom:1.2rem}
+.back:hover{color:var(--orange)}
+
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:start}
+
+/* GALERIE */
+.gal-main{position:relative;height:440px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--blue-md),var(--blue-dk));display:flex;align-items:center;justify-content:center;font-size:6rem}
+.gal-main img,.gal-main video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);border:none;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;transition:all .2s}
+.gal-nav:hover{background:var(--white);transform:translateY(-50%) scale(1.08)}
+.gn-prev{left:14px}.gn-next{right:14px}
+.gal-ctr{position:absolute;bottom:14px;right:14px;background:rgba(0,0,0,.55);color:#fff;font-size:.72rem;padding:3px 10px;border-radius:100px;z-index:2}
+.gal-fav{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);border:none;font-size:1.2rem;cursor:pointer;z-index:2;color:#aaa;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.gal-fav.on{background:#ff4757;color:var(--white)}
+.gal-thumbs{display:flex;gap:.6rem;margin-top:.8rem;overflow-x:auto;padding-bottom:4px}
+.thumb{flex:0 0 96px;height:72px;border-radius:12px;overflow:hidden;cursor:pointer;border:2.5px solid transparent;opacity:.65;transition:all .2s;background:var(--blue-lt);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.thumb.on{border-color:var(--orange);opacity:1}
+.thumb img{width:100%;height:100%;object-fit:cover}
+
+/* INFOS */
+.info-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:1.6rem;position:sticky;top:84px}
+.badge-row{display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap}
+.badge{font-size:.68rem;font-weight:700;padding:3px 11px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em}
+.b-or{background:var(--orange);color:var(--white)}
+.b-bl{background:var(--blue-lt);color:var(--blue-md)}
+.b-dk{background:var(--blue-dk);color:#fff}
+.price{font-size:2rem;font-weight:900;color:var(--blue-dk);line-height:1.1}
+.price small{font-size:.85rem;color:var(--text-lt);font-weight:500}
+.title{font-size:1.25rem;font-weight:800;margin:.8rem 0 .4rem;line-height:1.3}
+.loc{font-size:.88rem;color:var(--text-mid);margin-bottom:1.2rem}
+
+.feats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:14px;margin-bottom:1.3rem}
+.feat{text-align:center;padding:.9rem .4rem;border-right:1px solid var(--border)}
+.feat:last-child{border-right:none}
+.feat-ico{font-size:1.3rem;display:block;margin-bottom:.2rem}
+.feat-v{font-size:.95rem;font-weight:800;color:var(--blue-dk);display:block}
+.feat-l{font-size:.66rem;color:var(--text-lt);text-transform:uppercase;letter-spacing:.05em}
+
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:.95rem;border-radius:100px;background:#25D366;color:var(--white);text-decoration:none;font-weight:700;font-size:.92rem;margin-bottom:.7rem;transition:all .2s}
+.btn-wa:hover{background:#1fad55;transform:translateY(-2px)}
+.btn-call{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:.95rem;border-radius:100px;background:var(--blue-dk);color:var(--white);text-decoration:none;font-weight:700;font-size:.92rem;transition:all .2s}
+.btn-call:hover{background:var(--orange)}
+.owner{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:.8rem;color:var(--text-lt)}
+.owner strong{color:var(--text);display:block;font-size:.9rem}
+
+.section-box{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:1.6rem;margin-top:1.5rem}
+.section-box h2{font-size:1.05rem;font-weight:800;margin-bottom:.8rem}
+.desc{font-size:.92rem;color:var(--text-mid);line-height:1.85;white-space:pre-line}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.chip{background:var(--blue-lt);color:var(--blue-md);font-size:.76rem;font-weight:600;padding:.35rem .9rem;border-radius:100px}
+
+.state{text-align:center;padding:6rem 1rem;color:var(--text-lt)}
+.state h2{color:var(--text);margin:.6rem 0}
+.state a{color:var(--orange);font-weight:700;text-decoration:none}
+
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9998;padding:.9rem 1.4rem;border-radius:14px;font-size:.85rem;font-weight:600;color:var(--white);box-shadow:0 8px 30px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:#1a7a44}.toast.info{background:var(--blue)}
+
+footer{background:var(--blue-dk);padding:1.8rem 5%;text-align:center;font-size:.75rem;color:rgba(255,255,255,.3)}
+footer a{color:var(--orange-lt);text-decoration:none;font-weight:700}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .info-card{position:static}
+  .gal-main{height:300px}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="nav-in">
+    <a href="/" class="nav-logo">
+      <img src="/static/logo.png" alt="Loge Facile Niger" onerror="this.style.display='none'"/>
+      <span class="nav-logo-t">Loge<span>Facile</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/annonces">Annonces</a></li>
+      <li><a href="/#contact">Contact</a></li>
+      <li><a href="/admin/login" class="nav-cta">Admin</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap" id="root">
+  <div class="state"><div style="font-size:3rem">&#128269;</div><h2>Chargement...</h2></div>
+</div>
+
+<footer>&copy; 2025 Loge Facile Niger &mdash; Concu par <a href="https://wa.me/22789312099" target="_blank">EZ'er-DeV</a></footer>
+
+<script>
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show';
+  setTimeout(function() { t.className = 'toast'; }, 3000);
+}
+function getFavs() { try { return JSON.parse(localStorage.getItem('logefacile_favs') || '[]'); } catch(e) { return []; } }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function num(v){var n=parseInt(String(v==null?'':v).replace(/[^0-9]/g,''),10);return isNaN(n)?0:n;}
+var L = null, photos = [], idx = 0;
+
+function render() {
+  var vente = L.transaction === 'vente';
+  var terrain = /terrain/i.test(L.type_logement || '');
+  var n = num(L.loyer);
+  var prix = n ? n.toLocaleString('fr') + ' FCFA' : 'Prix sur demande';
+  var suffix = (!vente && n) ? ' <small>/ mois</small>' : '';
+  var tel = (L.telephone_bailleur || '+22797431619').replace(/[^0-9]/g, '');
+  var msg = encodeURIComponent('Bonjour, je suis interesse par: ' + L.titre + ' (' + window.location.href + ')');
+  var isFav = getFavs().indexOf(L.id) >= 0;
+  var loc = esc(L.quartier || '') + (L.ville ? ', ' + esc(L.ville) : '');
+  var surf = L.surface ? esc(L.surface) + ' m&sup2;' : '-';
+
+  var feats = '';
+  if (terrain) {
+    feats += '<div class="feat"><span class="feat-ico">&#128208;</span><span class="feat-v">' + surf + '</span><span class="feat-l">Surface</span></div>';
+    feats += '<div class="feat"><span class="feat-ico">&#127958;</span><span class="feat-v">Terrain</span><span class="feat-l">Type</span></div>';
+    feats += '<div class="feat"><span class="feat-ico">&#128176;</span><span class="feat-v">' + (vente ? 'Vente' : 'Location') + '</span><span class="feat-l">Offre</span></div>';
+  } else {
+    feats += '<div class="feat"><span class="feat-ico">&#128716;</span><span class="feat-v">' + esc(L.nb_pieces || '-') + '</span><span class="feat-l">Pieces</span></div>';
+    feats += '<div class="feat"><span class="feat-ico">&#128208;</span><span class="feat-v">' + surf + '</span><span class="feat-l">Surface</span></div>';
+    feats += vente
+      ? '<div class="feat"><span class="feat-ico">&#128176;</span><span class="feat-v">Vente</span><span class="feat-l">Offre</span></div>'
+      : '<div class="feat"><span class="feat-ico">&#128715;</span><span class="feat-v">' + (L.meuble ? 'Oui' : 'Non') + '</span><span class="feat-l">Meuble</span></div>';
+  }
+
+  var chips = [];
+  if (L.type_logement) chips.push(esc(L.type_logement));
+  chips.push(vente ? '&Agrave; vendre' : '&Agrave; louer');
+  if (!terrain && !vente && L.meuble) chips.push('Meuble');
+  if (!terrain && L.nb_pieces) chips.push(esc(L.nb_pieces) + ' pieces');
+  if (L.surface) chips.push(esc(L.surface) + ' m&sup2;');
+  chips.push('Verifie par Loge Facile');
+
+  document.title = L.titre + ' - Loge Facile Niger';
+
+  document.getElementById('root').innerHTML =
+    '<a href="/annonces" class="back">&larr; Retour aux annonces</a>'
+  + '<div class="layout"><div>'
+  +   '<div class="gal-main" id="galMain"></div>'
+  +   '<div class="gal-thumbs" id="galThumbs"></div>'
+  +   '<div class="section-box"><h2>Description</h2><div class="desc">' + esc(L.description || 'Aucune description disponible.') + '</div>'
+  +   '<div class="chips">' + chips.map(function(c) { return '<span class="chip">&#10003; ' + c + '</span>'; }).join('') + '</div></div>'
+  + '</div>'
+  + '<aside class="info-card">'
+  +   '<div class="badge-row"><span class="badge ' + (vente ? 'b-or' : 'b-dk') + '">' + (vente ? '&Agrave; vendre' : '&Agrave; louer') + '</span>' + (L.type_logement ? '<span class="badge b-bl">' + esc(L.type_logement) + '</span>' : '') + '</div>'
+  +   '<div class="price">' + prix + suffix + '</div>'
+  +   '<div class="title">' + esc(L.titre) + '</div>'
+  +   '<div class="loc">&#128205; ' + loc + '</div>'
+  +   '<div class="feats">' + feats + '</div>'
+  +   '<a class="btn-wa" href="https://wa.me/' + tel + '?text=' + msg + '" target="_blank">&#128172; Contacter sur WhatsApp</a>'
+  +   '<a class="btn-call" href="tel:+' + tel + '">&#128222; ' + (vente ? 'Appeler le vendeur' : 'Appeler le proprietaire') + '</a>'
+  +   '<div class="owner">Contact<strong>' + esc(L.contact_bailleur || 'Loge Facile Niger') + '</strong></div>'
+  + '</aside></div>';
+
+  drawGallery(isFav);
+}
+
+function drawGallery(isFav) {
+  var g = document.getElementById('galMain');
+  var h = '';
+  if (!photos.length) { h = '&#127968;'; }
+  else {
+    var p = photos[idx];
+    h = p.type === 'video'
+      ? '<video src="' + p.url + '" controls></video>'
+      : '<img src="' + p.url + '" alt="photo"/>';
+    if (photos.length > 1) {
+      h += '<button class="gal-nav gn-prev" onclick="move(-1)">&#8249;</button><button class="gal-nav gn-next" onclick="move(1)">&#8250;</button>';
+      h += '<div class="gal-ctr">' + (idx + 1) + ' / ' + photos.length + '</div>';
+    }
+  }
+  h += '<button class="gal-fav ' + (isFav ? 'on' : '') + '" onclick="favClick(this)">&#10084;</button>';
+  g.innerHTML = h;
+
+  var t = document.getElementById('galThumbs');
+  t.innerHTML = photos.length > 1 ? photos.map(function(p, i) {
+    return '<div class="thumb ' + (i === idx ? 'on' : '') + '" onclick="goTo(' + i + ')">'
+      + (p.type === 'video' ? '&#127916;' : '<img src="' + p.url + '" alt=""/>') + '</div>';
+  }).join('') : '';
+}
+
+function move(d) { idx = (idx + d + photos.length) % photos.length; drawGallery(getFavs().indexOf(L.id) >= 0); }
+function goTo(i) { idx = i; drawGallery(getFavs().indexOf(L.id) >= 0); }
+function favClick(btn) {
+  var favs = getFavs(), i = favs.indexOf(L.id);
+  if (i >= 0) { favs.splice(i, 1); btn.classList.remove('on'); showToast('Retire des favoris', 'info'); }
+  else { favs.push(L.id); btn.classList.add('on'); showToast('Ajoute aux favoris !', 'ok'); }
+  localStorage.setItem('logefacile_favs', JSON.stringify(favs));
+}
+
+var id = window.location.pathname.split('/').filter(Boolean).pop();
+fetch('/api/logement/' + id)
+  .then(function(r) { if (!r.ok) throw new Error('nf'); return r.json(); })
+  .then(function(d) {
+    if (!d.success) throw new Error('nf');
+    L = d.logement; photos = L.photos || []; render();
+  })
+  .catch(function() {
+    document.getElementById('root').innerHTML =
+      '<div class="state"><div style="font-size:3rem">&#128533;</div><h2>Logement introuvable</h2><p>Il n\'est plus disponible ou le lien est incorrect.</p><p style="margin-top:1rem"><a href="/annonces">&larr; Voir toutes les annonces</a></p></div>';
+  });
+</script>
+</body>
+</html>

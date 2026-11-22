@@ -91,11 +91,11 @@ tr:hover td{background:#fafcff}
     <div class="stat"><div class="stat-num">{{ nb_nouvelles }}</div><div class="stat-lbl">Nouvelles</div></div>
     <div class="stat"><div class="stat-num">{{ nb_propositions }}</div><div class="stat-lbl">Propositions</div></div>
     <div class="stat"><div class="stat-num">{{ nb_attente }}</div><div class="stat-lbl">En attente</div></div>
-    <div class="stat"><div class="stat-num">{{ nb_logements }}</div><div class="stat-lbl">Logements publies</div></div>
+    <div class="stat"><div class="stat-num">{{ nb_logements }}</div><div class="stat-lbl">Biens publies</div></div>
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="showTab('logements')">&#127968; Logements publies</button>
+    <button class="tab active" onclick="showTab('logements')">&#127968; Biens publies</button>
     <button class="tab" onclick="showTab('demandes')">&#128203; Demandes</button>
     <button class="tab" onclick="showTab('propositions')">&#128229; Propositions</button>
   </div>
@@ -124,8 +124,10 @@ tr:hover td{background:#fafcff}
               {% if l['meuble'] %} &bull; Meuble{% endif %}
               <br>&#128205; {{ l['quartier'] or '' }}{% if l['ville'] %}, {{ l['ville'] }}{% endif %}
             </div>
-            <div class="logement-prix">{{ l['loyer'] or '&mdash;' }} FCFA<small style="font-size:0.7rem;color:#888;font-weight:400"> /mois</small></div>
+            <div class="logement-prix">{{ l['loyer'] or '&mdash;' }} FCFA{% if l['transaction_type'] != 'vente' %}<small style="font-size:0.7rem;color:#888;font-weight:400"> /mois</small>{% endif %}
+              <span class="badge {% if l['transaction_type'] == 'vente' %}b-publie{% else %}b-nouveau{% endif %}" style="margin-left:6px">{% if l['transaction_type'] == 'vente' %}A VENDRE{% else %}A LOUER{% endif %}</span></div>
             <div class="logement-actions">
+              <button class="btn btn-orange btn-sm" onclick="modifierLogement({{ l['id'] }})">Modifier</button>
               <button class="btn btn-gray btn-sm" onclick="voirPhotos({{ l['id'] }})">&#128247; {{ l['nb_photos'] }} photo(s)</button>
               <button class="btn btn-sm {% if l['disponible'] %}btn-red{% else %}btn-green{% endif %}"
                 onclick="toggleDispo({{ l['id'] }}, {{ l['disponible'] }})">
@@ -178,7 +180,7 @@ tr:hover td{background:#fafcff}
       <div class="section-head"><h2>Propositions de proprietaires</h2></div>
       {% if propositions %}
       <table>
-        <thead><tr><th>Date</th><th>Proprietaire</th><th>Telephone</th><th>Type</th><th>Quartier</th><th>Loyer</th><th>Fichiers</th><th>Statut</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Date</th><th>Proprietaire</th><th>Telephone</th><th>Type</th><th>Quartier</th><th>Prix / Offre</th><th>Fichiers</th><th>Statut</th><th>Actions</th></tr></thead>
         <tbody>
         {% for p in propositions %}
         <tr>
@@ -187,7 +189,7 @@ tr:hover td{background:#fafcff}
           <td class="tel">{{ p['telephone'] }}</td>
           <td>{{ p['type_logement'] or '&mdash;' }}</td>
           <td>{{ p['quartier'] or '&mdash;' }}</td>
-          <td>{{ p['loyer'] or '&mdash;' }} FCFA</td>
+          <td>{{ p['loyer'] or '&mdash;' }} FCFA<br><small style="color:#F47C20;font-weight:700">{% if p['transaction_type'] == 'vente' %}A VENDRE{% else %}A LOUER{% endif %}</small></td>
           <td>{% if p['nb_fichiers'] > 0 %}<a href="/admin/fichiers/{{ p['id'] }}" style="color:#2A5298;font-size:0.82rem">&#128247; {{ p['nb_fichiers'] }}</a>{% else %}&mdash;{% endif %}</td>
           <td><span class="badge b-{{ p['statut'] }}">{{ p['statut'] }}</span></td>
           <td class="actions">
@@ -210,14 +212,15 @@ tr:hover td{background:#fafcff}
     <h3 id="modalTitre">&#127968; Publier un logement</h3>
     <input type="hidden" id="modalPropId" value="" />
     <div class="form-row">
+      <div class="form-group" style="grid-column:1/-1"><label>Type d&#39;offre *</label><select id="fTrans"><option value="vente">A VENDRE</option><option value="location">A LOUER</option></select></div>
       <div class="form-group" style="grid-column:1/-1"><label>Titre de l&#39;annonce *</label><input type="text" id="fTitre" placeholder="Ex: Belle villa 4 pieces - Agadez Centre" /></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label>Type de logement</label>
         <select id="fType">
           <option value="">Selectionner...</option>
-          <option>Studio</option><option>Appartement 2 pieces</option><option>Appartement 3 pieces</option>
-          <option>Villa</option><option>Maison entiere</option><option>Chambre individuelle</option><option>Autre</option>
+          <option>Terrain</option><option>Maison entiere</option><option>Villa</option><option>Appartement 2 pieces</option><option>Appartement 3 pieces</option>
+          <option>Studio</option><option>Chambre individuelle</option><option>Boutique</option><option>Autre</option>
         </select>
       </div>
       <div class="form-group"><label>Nombre de pieces</label><input type="text" id="fPieces" placeholder="Ex: 3" /></div>
@@ -227,8 +230,8 @@ tr:hover td{background:#fafcff}
       <div class="form-group"><label>Ville</label><input type="text" id="fVille" placeholder="Ex: Agadez" value="Agadez" /></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Loyer mensuel (FCFA)</label><input type="text" id="fLoyer" placeholder="Ex: 150000" /></div>
-      <div class="form-group"><label>Surface (m&sup2;)</label><input type="text" id="fSurface" placeholder="Ex: 80" /></div>
+      <div class="form-group"><label>Prix (FCFA) : prix de vente ou loyer mensuel</label><input type="text" id="fLoyer" placeholder="Ex: 25000000 (vente) / 150000 (location)" /></div>
+      <div class="form-group"><label>Surface (m&sup2;) - requis pour un terrain</label><input type="text" id="fSurface" placeholder="Ex: 80" /></div>
     </div>
     <div class="form-group"><label>Description</label><textarea id="fDescription" placeholder="Details du logement, equipements, conditions..."></textarea></div>
     <div class="form-row">
@@ -265,7 +268,9 @@ function showTab(name) {
 
 // Modal
 let modalFiles = [];
+let editLogId = null;
 function ouvrirModalNouveauLogement(propData) {
+  editLogId = null;
   document.getElementById('fTitre').value = propData ? (propData.type + ' - ' + propData.quartier) : '';
   document.getElementById('fType').value = propData ? propData.type : '';
   document.getElementById('fQuartier').value = propData ? propData.quartier : '';
@@ -278,6 +283,7 @@ function ouvrirModalNouveauLogement(propData) {
   document.getElementById('fTelBailleur').value = propData ? propData.telephone : '';
   document.getElementById('fMeuble').checked = false;
   document.getElementById('modalPropId').value = propData ? propData.id : '';
+  document.getElementById('fTrans').value = (propData && propData.transaction) ? propData.transaction : 'vente';
   document.getElementById('modalTitre').textContent = propData ? '\uD83D\uDE80 Publier depuis proposition' : '\uD83C\uDFE0 Publier un logement';
   modalFiles = [];
   renderModalPreviews();
@@ -333,13 +339,34 @@ async function publierLogement() {
   fd.append('telephone_bailleur', document.getElementById('fTelBailleur').value);
   fd.append('meuble', document.getElementById('fMeuble').checked ? '1' : '0');
   fd.append('proposition_id', document.getElementById('modalPropId').value);
+  fd.append('transaction', document.getElementById('fTrans').value);
   modalFiles.forEach(f => fd.append('fichiers', f));
   const btn = document.querySelector('#modalLogement .btn-orange');
   btn.disabled = true; btn.textContent = 'Publication...';
-  const res = await fetch('/admin/api/logement', { method: 'POST', body: fd });
+  const res = await fetch(editLogId ? '/admin/api/logement/' + editLogId + '/modifier' : '/admin/api/logement', { method: 'POST', body: fd });
   const json = await res.json();
   if (json.success) { fermerModal(); location.reload(); }
   else { alert('Erreur : ' + json.message); btn.disabled = false; btn.textContent = '&#128640; Publier'; }
+}
+
+async function modifierLogement(id) {
+  const res = await fetch('/admin/api/logement/' + id + '/data');
+  const json = await res.json();
+  if (!json.success) { alert('Logement introuvable.'); return; }
+  const d = json.data;
+  ouvrirModalNouveauLogement({ id: '', type: d.type, quartier: d.quartier, loyer: d.loyer,
+    description: d.description, nom: d.contact_bailleur, telephone: d.telephone, transaction: d.transaction });
+  editLogId = id;
+  document.getElementById('modalTitre').textContent = '\u270F\uFE0F Modifier le logement';
+  document.getElementById('fTitre').value = d.titre;
+  const sel = document.getElementById('fType');
+  if (!Array.from(sel.options).some(o => o.value === d.type)) sel.add(new Option(d.type, d.type));
+  sel.value = d.type;
+  document.getElementById('fVille').value = d.ville;
+  document.getElementById('fPieces').value = d.nb_pieces;
+  document.getElementById('fSurface').value = d.surface;
+  document.getElementById('fMeuble').checked = d.meuble;
+  document.getElementById('fTrans').value = d.transaction;
 }
 
 async function publierDepuisProposition(id) {
