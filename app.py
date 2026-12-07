@@ -1,6 +1,10 @@
 import os
 import sys
 import uuid
+import hmac
+import time
+import threading
+from urllib.parse import urlparse
 
 # Fix encodage UTF-8 sur Windows
 if sys.platform == 'win32':
@@ -36,6 +40,53 @@ app = Flask(
 app.config['JSON_AS_ASCII'] = False
 app.config.from_object(Config)
 app.secret_key = Config.SECRET_KEY
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=bool(os.environ.get('RENDER') or os.environ.get('VERCEL')),
+)
+
+_HITS = {}
+_LOCK = threading.Lock()
+
+def _too_many(cle, limite, fenetre):
+    maintenant = time.time()
+    with _LOCK:
+        recents = [t for t in _HITS.get(cle, []) if maintenant - t < fenetre]
+        bloque = len(recents) >= limite
+        if not bloque:
+            recents.append(maintenant)
+        _HITS[cle] = recents
+        return bloque
+
+def _ip_client():
+    # Render ajoute l'IP reelle a droite de X-Forwarded-For
+    xff = request.headers.get('X-Forwarded-For', '')
+    if xff:
+        return xff.split(',')[-1].strip()
+    return request.remote_addr or 'inconnu'
+
+@app.before_request
+def _controles_entree():
+    chemin = request.path
+    if request.method == 'POST' and chemin == '/admin/login':
+        if _too_many('login:' + _ip_client(), 5, 900):
+            return 'Trop de tentatives. Reessayez dans 15 minutes.', 429
+    if request.method == 'POST' and chemin in ('/api/demande', '/api/proposition'):
+        if _too_many(chemin + ':' + _ip_client(), 10, 600):
+            return jsonify({'success': False, 'message': "Trop d'envois. Reessayez dans quelques minutes."}), 429
+    if request.method in ('POST', 'DELETE') and chemin.startswith('/admin/api/'):
+        origine = request.headers.get('Origin')
+        if origine and urlparse(origine).netloc != request.host:
+            return jsonify({'success': False, 'message': 'Requete refusee.'}), 403
+
+@app.after_request
+def _entetes_securite(reponse):
+    reponse.headers['X-Content-Type-Options'] = 'nosniff'
+    reponse.headers['X-Frame-Options'] = 'DENY'
+    reponse.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    reponse.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+    return reponse
 
 _safe_makedirs(Config.UPLOAD_FOLDER)
 try:
@@ -49,15 +100,39 @@ def extension_autorisee(nom):
     ext = nom.rsplit('.', 1)[-1].lower() if '.' in nom else ''
     return ext in Config.ALLOWED_EXTENSIONS
 
-def sauvegarder_fichier(fichier):
-    if fichier and extension_autorisee(fichier.filename):
-        ext = fichier.filename.rsplit('.', 1)[-1].lower()
-        nom_unique = f"{uuid.uuid4().hex}.{ext}"
-        chemin = os.path.join(Config.UPLOAD_FOLDER, nom_unique)
-        fichier.save(chemin)
-        type_f = 'video' if ext in {'mp4', 'mov', 'avi'} else 'image'
-        return nom_unique, type_f
+MAX_OCTETS_FICHIER = 40 * 1024 * 1024
+
+def detecter_type(fichier):
+    # Verifie le contenu reel du fichier, pas seulement son nom
+    tete = fichier.read(16)
+    fichier.seek(0)
+    if tete[:3] == b'\xff\xd8\xff': return 'jpg', 'image'
+    if tete[:8] == b'\x89PNG\r\n\x1a\n': return 'png', 'image'
+    if tete[:6] in (b'GIF87a', b'GIF89a'): return 'gif', 'image'
+    if tete[:4] == b'RIFF' and tete[8:12] == b'WEBP': return 'webp', 'image'
+    if tete[:4] == b'RIFF' and tete[8:12] == b'AVI ': return 'avi', 'video'
+    if tete[4:8] == b'ftyp':
+        marque = tete[8:12]
+        # Photos iPhone en HEIC : non lisibles par le navigateur
+        if marque in (b'heic', b'heix', b'heim', b'heis', b'mif1', b'msf1'):
+            return None, None
+        return 'mp4', 'video'
     return None, None
+
+def sauvegarder_fichier(fichier):
+    if not fichier or not fichier.filename:
+        return None, None
+    fichier.seek(0, os.SEEK_END)
+    taille = fichier.tell()
+    fichier.seek(0)
+    if taille == 0 or taille > MAX_OCTETS_FICHIER:
+        return None, None
+    ext, type_f = detecter_type(fichier)
+    if not ext:
+        return None, None
+    nom_unique = uuid.uuid4().hex + '.' + ext
+    fichier.save(os.path.join(Config.UPLOAD_FOLDER, nom_unique))
+    return nom_unique, type_f
 
 # --- FRONTEND --------------------------------------------------------------------
 
@@ -216,7 +291,7 @@ def admin_login():
     error = None
     if request.method == 'POST':
         if (request.form.get('username') == Config.ADMIN_USERNAME and
-                request.form.get('password') == Config.ADMIN_PASSWORD):
+                hmac.compare_digest(request.form.get('password', ''), Config.ADMIN_PASSWORD)):
             session['admin'] = True
             return redirect(url_for('admin_dashboard'))
         error = 'Identifiants incorrects.'
@@ -240,7 +315,7 @@ def admin_dashboard():
         return _dashboard_view()
     except Exception as e:
         import traceback; traceback.print_exc()
-        return '<h2>Erreur dashboard</h2><pre>' + str(e) + '</pre><a href="/admin/login">Retour</a>', 500
+        return '<h2>Erreur dashboard</h2><pre>Erreur interne - voir les journaux Render</pre><a href="/admin/login">Retour</a>', 500
 
 def _dashboard_view():
     conn = get_db()

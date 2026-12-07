@@ -238,6 +238,11 @@ footer{background:var(--blue-dk);padding:3.5rem 5% 1.5rem}
         <div class="row"><div><label>Je souhaite *</label><select name="transaction" style="width:100%;padding:.75rem;border:1.5px solid var(--border);border-radius:10px;font-size:.85rem;margin-bottom:.8rem;font-family:'Inter',sans-serif"><option value="vente">Vendre</option><option value="location">Louer</option></select></div><div><label>Type de bien</label><select name="type_logement" style="width:100%;padding:.75rem;border:1.5px solid var(--border);border-radius:10px;font-size:.85rem;margin-bottom:.8rem;font-family:'Inter',sans-serif"><option value="">Choisir...</option><option>Terrain</option><option>Maison entiere</option><option>Villa</option><option>Appartement</option><option>Studio</option><option>Chambre individuelle</option><option>Boutique</option><option>Autre</option></select></div></div>
         <div class="row"><div><label>Quartier</label><input type="text" name="quartier"/></div><div><label>Prix (FCFA)</label><input type="text" name="loyer"/></div></div>
         <label>Description</label><textarea name="description" rows="3"></textarea>
+        <div style="margin:.2rem 0 .9rem">
+          <label style="font-size:.75rem;font-weight:600;color:var(--text-mid);display:block;margin-bottom:.3rem">Photos et vid&eacute;os (facultatif)</label>
+          <input type="file" name="fichiers" id="pFiles" accept="image/*,video/*" multiple style="width:100%;font-size:.82rem"/>
+          <div id="pFilesInfo" style="font-size:.72rem;color:var(--text-lt);margin-top:.3rem">Jusqu'&agrave; 10 fichiers : photos (JPG, PNG) ou vid&eacute;os (MP4, MOV)</div>
+        </div>
         <button type="submit" id="btnProprio">Envoyer ma proposition &rarr;</button>
       </form></div>
   </div></div>
@@ -248,7 +253,7 @@ footer{background:var(--blue-dk);padding:3.5rem 5% 1.5rem}
   <p>Notre &eacute;quipe vous accompagne personnellement. Contactez-nous !</p>
   <div class="cta-btns">
     <a href="https://wa.me/22797431619" target="_blank" class="cta-wa">&#128222; WhatsApp : +227 97 43 16 19</a>
-    <a href="mailto:logefacile.niger@gmail.com" class="cta-mail">&#128231; logefacile.niger@gmail.com</a>
+    <a href="mailto:logefacileniger@gmail.com" class="cta-mail">&#128231; logefacileniger@gmail.com</a>
     <a href="https://maps.google.com/?q=16.951639,7.973465" target="_blank" class="cta-loc">&#128205; Notre bureau &mdash; Google Maps</a>
   </div>
 </div>
@@ -257,7 +262,7 @@ footer{background:var(--blue-dk);padding:3.5rem 5% 1.5rem}
   <div class="ft-grid">
     <div><div class="ft-logo"><img src="/static/logo.png" alt="Logo" onerror="this.style.display='none'"/><span class="ft-logo-t">Loge<span>Facile</span> Niger</span></div><p class="ft-desc">Votre bien immobilier, simplement. Service humain, rapide et s&eacute;curis&eacute; partout au Niger.</p></div>
     <div class="ft-col"><h4>Navigation</h4><ul><li><a href="/">Accueil</a></li><li><a href="/annonces">Toutes les annonces</a></li><li><a href="/#services">Nos services</a></li><li><a href="/#proprio">Proposer un bien</a></li></ul></div>
-    <div class="ft-col"><h4>Contact</h4><ul><li><a href="https://wa.me/22797431619">&#128222; +227 97 43 16 19</a></li><li><a href="mailto:logefacile.niger@gmail.com">&#128231; logefacile.niger@gmail.com</a></li><li><a href="https://maps.google.com/?q=16.951639,7.973465" target="_blank">&#128205; Agadez, Niger</a></li><li><a href="/admin/login">&#128274; Administration</a></li></ul></div>
+    <div class="ft-col"><h4>Contact</h4><ul><li><a href="https://wa.me/22797431619">&#128222; +227 97 43 16 19</a></li><li><a href="mailto:logefacileniger@gmail.com">&#128231; logefacileniger@gmail.com</a></li><li><a href="https://maps.google.com/?q=16.951639,7.973465" target="_blank">&#128205; Agadez, Niger</a></li><li><a href="/admin/login">&#128274; Administration</a></li></ul></div>
   </div>
   <div class="ft-bottom"><div class="ft-copy">&copy; 2025 Loge Facile Niger &mdash; Tous droits r&eacute;serv&eacute;s</div><div class="ft-credit">Con&ccedil;u par <a href="https://wa.me/22789312099" target="_blank">EZ'er-DeV</a> &mdash; D&eacute;veloppement Web &amp; Mobile</div></div>
 </div></footer>
@@ -281,13 +286,19 @@ function makeCard(l){
 }
 fetch('/api/logements').then(function(r){return r.json();}).then(function(d){
   var g=document.getElementById('previewGrid');
-  g.innerHTML=d.length?d.slice(0,6).map(makeCard).join(''):'<div style="text-align:center;padding:3rem;color:var(--text-lt);grid-column:1/-1">Aucun logement disponible pour le moment.</div>';
+  g.innerHTML=d.length?d.map(makeCard).join(''):'<div style="text-align:center;padding:3rem;color:var(--text-lt);grid-column:1/-1">Aucun logement disponible pour le moment.</div>';
 }).catch(function(){document.getElementById('previewGrid').innerHTML='<div style="text-align:center;padding:3rem;color:var(--text-lt);grid-column:1/-1">Impossible de charger les logements.</div>';});
 document.getElementById('fProprio').addEventListener('submit',function(e){
   e.preventDefault();var b=document.getElementById('btnProprio');b.disabled=true;b.textContent='Envoi...';
   fetch('/api/proposition',{method:'POST',body:new FormData(this)}).then(function(r){return r.json();}).then(function(j){
     if(j.success){showToast('Proposition envoy\u00e9e !','ok');document.getElementById('fProprio').reset();}else showToast('Erreur, r\u00e9essayez.','info');
   }).catch(function(){showToast('Erreur de connexion.','info');}).finally(function(){b.disabled=false;b.textContent='Envoyer ma proposition \u2192';});
+});
+</script>
+<script src="/static/i18n.js">document.getElementById('pFiles').addEventListener('change', function(){
+  var n = this.files.length;
+  if (n > 10) { showToast('Maximum 10 fichiers.', 'info'); this.value = ''; n = 0; }
+  document.getElementById('pFilesInfo').textContent = n ? (n + ' fichier(s) s\u00e9lectionn\u00e9(s)') : 'Jusqu\u2019\u00e0 10 fichiers : photos ou vid\u00e9os';
 });
 </script>
 </body>

@@ -109,6 +109,16 @@ footer{background:var(--blue-dk);padding:2rem 5%;margin-top:4rem}
 
 @media(max-width:900px){.nav-links{display:none}.nav-burger{display:block}}
 @media(max-width:600px){.sb-in{flex-direction:column}.cards-grid{grid-template-columns:1fr}}
+
+.sb-toggle{display:none;width:100%;max-width:1200px;margin:0 auto 0;background:var(--blue-dk);color:#fff;border:none;border-radius:10px;padding:.7rem 1rem;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer}
+@media(max-width:900px){
+  .search-bar{position:static!important;box-shadow:none;padding:.7rem 5%}
+  .sb-toggle{display:block}
+  .search-bar.collapsed .sb-in{display:none}
+  .sb-in{margin-top:.6rem}
+  .sb-field{min-width:0}
+  .sb-search,.sb-reset{flex:1}
+}
 </style>
 </head>
 <body>
@@ -140,7 +150,8 @@ footer{background:var(--blue-dk);padding:2rem 5%;margin-top:4rem}
   </div>
 </div>
 
-<div class="search-bar">
+<div class="search-bar" id="searchBar">
+  <button class="sb-toggle" type="button" onclick="toggleFilters()">🔍 Filtres ▾</button>
   <div class="sb-in">
     <div class="sb-field">
       <span class="ico">&#127991;</span>
@@ -224,13 +235,17 @@ footer{background:var(--blue-dk);padding:2rem 5%;margin-top:4rem}
       <a href="/">Accueil</a>
       <a href="/annonces">Annonces</a>
       <a href="https://wa.me/22797431619">WhatsApp</a>
-      <a href="mailto:logefacile.niger@gmail.com">Email</a>
+      <a href="mailto:logefacileniger@gmail.com">Email</a>
     </div>
   </div>
   <div class="ft-copy">&copy; 2025 Loge Facile Niger &mdash; Concu par <a href="https://wa.me/22789312099" target="_blank">EZ'er-DeV</a></div>
 </footer>
 
 <script>
+function toggleFilters(){var b=document.getElementById('searchBar');b.classList.toggle('collapsed');}
+(function(){if(window.innerWidth<=900){document.getElementById('searchBar').classList.add('collapsed');}})();
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function escLogement(l){var o={};Object.keys(l).forEach(function(k){o[k]=(typeof l[k]==='string')?escHtml(l[k]):l[k];});if(o.photos){o.photos=o.photos.map(function(p){return {url:escHtml(p.url),type:p.type,principale:p.principale};});}return o;}
 function toggleNav() {
   var m = document.getElementById('navLinks');
   var open = m.style.display === 'flex';
@@ -376,12 +391,13 @@ getParams();
 fetch('/api/logements')
   .then(function(r) { return r.json(); })
   .then(function(data) {
-    allLogs = data;
+    allLogs = data.map(escLogement);
     applyFilters();
   })
   .catch(function() {
     document.getElementById('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><div>&#9888;</div><h3>Erreur de chargement</h3></div>';
   });
 </script>
+<script src="/static/i18n.js"></script>
 </body>
 </html>
